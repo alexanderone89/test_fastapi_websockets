@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поле ввода</title>
+</head>
+<body>
+<form id="dataForm">
+    <h1>Пример работы WebSocket</h1>
+    <label>Введите текст</label>
+    <input type="text" id="inputText" placeholder="Введите что-нибудь..."><br><br>
+    <button id="submitButton">Отправить</button>
+    <div id="container"></div>
+</form>
+    <script>
+        // Подключение к серверу
+        const socket = new WebSocket('ws://127.0.0.1:8000/ws');
+
+        // Вывод информации
+        function showMessage(message) {
+            const messageContainer = document.getElementById('container');
+            const messageElement = document.createElement('div');
+            messageElement.textContent = message;
+            messageContainer.appendChild(messageElement);
+        }
+
+        // Создание соединения
+        socket.addEventListener('open', (event) => {
+            showMessage('Соединение активно.');
+        });
+
+        // Получаем сообщения
+        socket.onmessage = (event) => {
+            // console.log(event.data);
+            let parseObj = JSON.parse(event.data);
+            //console.log(parseObj);
+            showMessage("Сообщение № "+parseObj.countMessage+" :" + parseObj.inputText);
+        }
+
+        // Закрытие соединения
+        socket.addEventListener('close', (event) => {
+            showMessage('Соединение закрыто.');
+        });
+        const inputText = document.getElementById("inputText");
+        const submitButton = document.getElementById("submitButton");
+
+        // Отправляем на сервер
+        submitButton.addEventListener("click", function(event) {
+            event.preventDefault();
+            const inputValue = inputText.value;
+            let form = document.getElementById("dataForm");
+            let formData = {};
+            for (let i = 0; i < form.elements.length; i++) {
+                let element = form.elements[i];
+                if (element.type === "text") {
+                    formData[element.id] = element.value;
+                    element.value = ""
+                }
+            }
+            let jsonData = JSON.stringify(formData);
+            // console.log(jsonData)
+            socket.send(jsonData);
+
+        });
+    </script>
+</body>
+</html>
