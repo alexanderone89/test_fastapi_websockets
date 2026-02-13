@@ -5,7 +5,6 @@ from app.connect import ConnectManager
 
 manager = ConnectManager()
 
-
 class ServiceConnect:
 
     async def run(self, websocket: WebSocket):
@@ -20,7 +19,7 @@ class ServiceConnect:
                 data_to_json = json.dumps(data)
                 await manager.broadcast(data_to_json)
         except WebSocketDisconnect:
-            manager.disconnect(websocket)
+            await manager.disconnect(websocket)
             await manager.broadcast("Пользователь покинул чат.")
 
 
