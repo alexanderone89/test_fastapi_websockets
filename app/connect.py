@@ -1,26 +1,37 @@
+from dataclasses import dataclass
+from typing import List
+
 from fastapi import WebSocket, WebSocketDisconnect
+
+@dataclass
+class User:
+    websocket: WebSocket
+    message_count: int = 0
+
 
 class ConnectManager:
     def __init__(self):
-        # self.active_connections: List[WebSocket] = []
-        self.active_connections: dict = {}
+       self.active_connections: List[User] = []
 
     async def connect(self, websocket: WebSocket):
         await websocket.accept()
-        # self.active_connections.append(websocket)
-        self.active_connections[websocket] = 0
+        newUser = User(websocket=websocket,message_count=0)
+        self.active_connections.append(newUser)
 
-    def disconnect(self, websocket: WebSocket):
-        # self.active_connections.remove(websocket)
-        del(self.active_connections[websocket])
+    async def get_user(self, websocket: WebSocket):
+        for user in self.active_connections:
+            if user.websocket == websocket:
+                return user
+
+    async def disconnect(self, websocket: WebSocket):
+        user = await self.get_user(websocket)
+        self.active_connections.remove(user)
 
     async def count_message(self, websocket: WebSocket):
-        self.active_connections[websocket] += 1
-        return self.active_connections[websocket]
-        # await websocket.send_text(message)
+        user = await self.get_user(websocket)
+        user.message_count += 1
+        return user.message_count
 
     async def broadcast(self, message: str):
-        for key in self.active_connections:
-            await key.send_text(message)
-        # for connection in self.active_connections:
-        #     await connection.send_text(message)
+        for user in self.active_connections:
+            await user.websocket.send_text(message)

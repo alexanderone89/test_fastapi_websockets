@@ -17,6 +17,16 @@
         // Подключение к серверу
         const socket = new WebSocket('ws://127.0.0.1:8000/ws');
 
+        // полученная строка JSON или нет
+        function isJSON(s) {
+            try {
+                JSON.parse(s);
+                return true;
+            }
+            catch (e) {
+                return false;
+            }
+        }
         // Вывод информации
         function showMessage(message) {
             const messageContainer = document.getElementById('container');
@@ -33,9 +43,13 @@
         // Получаем сообщения
         socket.onmessage = (event) => {
             // console.log(event.data);
-            let parseObj = JSON.parse(event.data);
+            let messageText = event.data;
+            if (isJSON(messageText)){
+                let parseObj = JSON.parse(messageText);
+                messageText = "№ "+ parseObj.countMessage+" :" + parseObj.inputText
+            }
             //console.log(parseObj);
-            showMessage("Сообщение № "+parseObj.countMessage+" :" + parseObj.inputText);
+            showMessage("Сообщение "+messageText);
         }
 
         // Закрытие соединения
